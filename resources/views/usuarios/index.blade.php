@@ -154,9 +154,9 @@
                     <div class="form-group">
                         <label class="form-label" for="u-role">Rol / Nivel <span class="form-required">*</span></label>
                         <select id="u-role" name="role" class="form-input" required style="background-color: var(--bg-input);">
-                            <option value="Auxiliar">Auxiliar</option>
-                            <option value="Coordinador">Coordinador</option>
-                            <option value="Administrador">Administrador</option>
+                            @foreach($roles as $roleName)
+                                <option value="{{ $roleName }}" @selected($roleName === 'Auxiliar')>{{ $roleName }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="form-group">

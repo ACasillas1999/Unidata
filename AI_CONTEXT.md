@@ -2,6 +2,13 @@
 
 Shared handoff notes for any AI tool editing this project. Capped at 10 entries, most recent first.
 
+## 2026-12-07 — Claude Code (Opus 5.5) — Usuarios: selector de rol dinámico
+**Bug:** roles creados en Configuración → Roles no salían al crear/editar usuario. El `<select>` de `usuarios/index.blade.php` tenía 3 opciones fijas y `UsuariosController` validaba `in:Auxiliar,Administrador,Coordinador`.
+**Arreglo (APLICADO, probado solo lectura en QA):** `index()` manda `$roles` (`Role::orderBy('name')->pluck('name')`); selector con `@foreach`, `Auxiliar` preseleccionado (sin eso el default al crear sería Administrador, primero alfabético); `store()`/`update()` validan `exists:roles,name`. Sin cambios de BD (`users.role` ya es VARCHAR(64), liga por nombre con `roles.name`).
+- Tarjetas de conteo de Usuarios siguen fijas a los 3 roles originales (no se pidió).
+- **Permisos que NO se revisan en código** (casillas de Roles sin efecto): `modules.clientes`, `proveedores`, `descargas`, `actions.articulos_export`, `articulos_revertir`, `homologacion_sync/export`, `db_master_sync/export`. Menús Clientes, PowerSales e Inventario visibles para todo usuario con sesión; rutas PowerSales sin candado. Pendiente (propuesto, no aplicado): candado `modules.clientes` y permiso nuevo `modules.powersales`.
+- Usuario creará roles "Auxiliar Clientes" y "Auxiliar Artículos".
+
 ## 2026-11-28 — Claude Code (Opus 5.5) — Cómo trabajar en rama (git worktree)
 **Regla del usuario:** cuando pida "trabajar con una rama", usar **`git worktree`**, no `git checkout -b` en `Unidata`. La carpeta `\\192.168.60.117\xampp\htdocs\Unidata` es compartida con ACasillas1999 (sigue en `main`); un checkout ahí cambia la rama para los dos. Pasó con `clientes-status-sn`: sus 5 commits cayeron en la rama del usuario sin querer (ya integrada en main y borrada).
 - Crear: `git worktree add ..\Unidata_trabajo -b <rama>` (desde `Unidata`). Copiar `.env` y `vendor` de `Unidata`; levantar en otro puerto (ej. `php artisan serve --host=0.0.0.0 --port=8001`, `APP_URL` acorde). Mismas BDs (Magic real, PS QA): migraciones solo una vez.
@@ -135,14 +142,3 @@ BUG-01 / Mejoras de Validación de Formulario (Clientes):
 BUG-04 (QA): `validarCaracteresSucursal()` rechaza (422) textos con caracteres fuera de Windows-1252 en alta, Editar y Editar sucursal.
 Gotcha: tablas `clientes` de sucursales son latin1 (=cp1252 en MySQL); maestro es utf8mb4. Emojis/flechas/CJK pasan al maestro y truenan en las 4 sucursales. Acentos, Ñ, €, comillas tipográficas sí caben.
 Pendientes del usuario: BUG-03 (RFC genéricos XAXX/XEXX necesitan rediseño: rfc UNIQUE en maestro + rutas por RFC), BUG-12 (¿Sync/Prefijo forzados a 0 a propósito?).
-
-## 2026-11-10 — Claude Code (Opus 5.5)
-BUG-02 (QA): alta de cliente ahora rechaza RFC o razón social ya existentes (maestro y sucursales) ANTES de crear el maestro; responde 409 `cliente_existente` y crear.blade muestra aviso con "Ver / actualizar".
-Por qué: sucursales (ERP) tienen índice único `KRazon_Social`; sin la revisión el alta quedaba solo en maestro y decía éxito (BUG-01). No quitar la revisión "por simplificar".
-Decisión del usuario: en Editar, RFC y razón social NO editables, también forzado en servidor (`update()`). Cambiar razón social de una empresa real = proceso de administrador.
-Datos de prueba QA en ambiente de pruebas: clientes RFC `QAX261109*`/`QAX261110*`, IdGlobal 2817–2860. No borrar sin autorización del dueño de la BD.
-
-## 2026-11-09 — Antigravity
-Inicializado el log de contexto compartido para el proyecto Unidata.
-Preparando entorno colaborativo para trabajo en el módulo/formulario de clientes (`ClientesController.php` y vistas asociadas).
-Precaución: Entorno en ruta compartida de red (`\\192.168.60.117`), coordinar cambios de archivos para evitar sobreescritura.

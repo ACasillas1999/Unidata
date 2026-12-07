@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,8 +26,12 @@ class UsuariosController extends Controller
         $coordinador  = $users->where('role', 'Coordinador')->count();
         $auxiliar      = $users->where('role', 'Auxiliar')->count();
 
+        // Roles reales (pantalla Roles) para el selector del formulario
+        $roles = Role::query()->orderBy('name')->pluck('name');
+
         return view('usuarios.index', compact(
             'users',
+            'roles',
             'total',
             'administrador',
             'coordinador',
@@ -43,7 +48,7 @@ class UsuariosController extends Controller
             'name'     => 'required|string|max:255',
             'username' => 'required|string|max:255|unique:users,username',
             'email'    => 'required|email|max:255|unique:users,email',
-            'role'     => 'required|in:Auxiliar,Administrador,Coordinador',
+            'role'     => 'required|string|exists:roles,name',
             'password' => 'required|string|min:8',
         ]);
 
@@ -73,7 +78,7 @@ class UsuariosController extends Controller
             'name'     => 'required|string|max:255',
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
             'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role'     => 'required|in:Auxiliar,Administrador,Coordinador',
+            'role'     => 'required|string|exists:roles,name',
             'password' => 'nullable|string|min:8',
         ]);
 
