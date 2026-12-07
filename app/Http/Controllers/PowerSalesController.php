@@ -13,11 +13,18 @@ class PowerSalesController extends Controller
         protected PowerSalesService $powerSales
     ) {}
 
+    /** Candado del módulo: permiso modules.powersales (pantalla Roles). */
+    private function autorizar(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('modules.powersales'), 403, 'No tienes permiso para el módulo PowerSales.');
+    }
+
     /**
      * Auditoria: que se mando a PowerSales, cuando, y que contesto.
      */
     public function index(Request $request): View
     {
+        $this->autorizar();
         $entity = $request->string('entity')->toString();
         $status = $request->string('status')->toString(); // ok | error | ''
         $q      = trim((string) $request->string('q'));
@@ -54,6 +61,7 @@ class PowerSalesController extends Controller
      */
     public function mapeo(): View
     {
+        $this->autorizar();
         return view('powersales.mapeo', [
             'groups' => $this->powerSales->mappingGroups(),
         ]);
@@ -64,6 +72,7 @@ class PowerSalesController extends Controller
      */
     public function geografia(Request $request): View
     {
+        $this->autorizar();
         $tab          = $request->input('tab', 'estados'); // 'estados' | 'ciudades'
         $q            = trim((string) $request->input('q', ''));
         $estadoFilter = trim((string) $request->input('estado', ''));
@@ -157,6 +166,7 @@ class PowerSalesController extends Controller
      */
     public function mapEstado(Request $request)
     {
+        $this->autorizar();
         $request->validate([
             'id'          => 'required|integer|exists:powersales_mapping_estados,id',
             'ps_state_id' => 'nullable|integer',
@@ -203,6 +213,7 @@ class PowerSalesController extends Controller
      */
     public function mapCiudad(Request $request)
     {
+        $this->autorizar();
         $request->validate([
             'id'         => 'required|integer|exists:powersales_mapping_ciudades,id',
             'ps_city_id' => 'nullable|integer',
@@ -249,6 +260,7 @@ class PowerSalesController extends Controller
      */
     public function autoMatchGeografia(Request $request)
     {
+        $this->autorizar();
         $tipo = $request->input('tipo', 'estados'); // 'estados' | 'ciudades'
         $magicCveEstado = $request->input('magic_cve_estado');
 
@@ -276,6 +288,7 @@ class PowerSalesController extends Controller
      */
     public function refreshGeografiaCatalogs(Request $request)
     {
+        $this->autorizar();
         // 1. Refrescar caché de API PowerSales
         $this->powerSales->fetchPowerSalesStates(true);
         $this->powerSales->fetchPowerSalesCities(true);

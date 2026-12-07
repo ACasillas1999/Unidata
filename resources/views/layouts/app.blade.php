@@ -368,6 +368,7 @@
                             </ul>
                         </li>
 
+                        @if(auth()->user()->hasPermission('modules.powersales'))
                         @php($psMenuOpen = request()->routeIs('powersales.*'))
                         <li class="sidebar-dropdown {{ $psMenuOpen ? 'open' : '' }}">
                             <button class="sidebar-dropdown-toggle sidebar-link"
@@ -419,6 +420,8 @@
                                 </li>
                             </ul>
                         </li>
+
+                        @endif
 
                         @if(auth()->user()->hasPermission('modules.homologacion'))
                         <li>

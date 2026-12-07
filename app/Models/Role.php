@@ -60,6 +60,7 @@ class Role extends Model
                 'db_master'     => false,
                 'descargas'     => false,
                 'clientes'      => false,
+                'powersales'    => false,
                 'proveedores'   => false,
                 'configuracion' => false,
             ],

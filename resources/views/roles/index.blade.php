@@ -193,6 +193,7 @@ const PERM_DEFS = {
             db_master:    { label: 'DB Master',             desc: 'Lista maestra de artículos'                    },
             descargas:    { label: 'Centro de Descargas',   desc: 'Historial y descarga de exportaciones'         },
             clientes:     { label: 'Clientes',              desc: 'Módulo de gestión de clientes'                 },
+            powersales:   { label: 'PowerSales',            desc: 'Auditoría de envíos y mapeos de PowerSales'    },
             proveedores:  { label: 'Proveedores',           desc: 'Módulo de gestión de proveedores'              },
             configuracion:{ label: 'Configuración',         desc: 'Acceso a usuarios, conexiones y roles'         },
         }
