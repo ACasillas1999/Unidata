@@ -153,9 +153,9 @@
                 <div class="form-grid form-grid--2">
                     <div class="form-group">
                         <label class="form-label" for="u-role">Rol / Nivel <span class="form-required">*</span></label>
-                        <select id="u-role" name="role" class="form-input" required style="background-color: var(--bg-input);">
+                        <select id="u-role" name="role" class="form-input" required style="background-color: #0f1117;">
                             @foreach($roles as $roleName)
-                                <option value="{{ $roleName }}" @selected($roleName === 'Auxiliar')>{{ $roleName }}</option>
+                                <option value="{{ $roleName }}" style="background:#1a1d27; color:#f0f2f9;" @selected($roleName === 'Auxiliar')>{{ $roleName }}</option>
                             @endforeach
                         </select>
                     </div>
