@@ -21,14 +21,19 @@
         </div>
     </div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        {{-- Permisos de la pantalla Roles: clientes_sync (botón verde) y clientes_campos (Configurar Campos) --}}
+        @if(auth()->user()->hasPermission('actions.clientes_sync'))
         <button type="button" id="sync-btn" onclick="startSync()" class="btn btn--primary btn--sm shadow-premium" style="background:linear-gradient(135deg, #10b981, #059669); border:none; cursor:pointer; padding:9px 16px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:5px"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
             Homologar Clientes
         </button>
+        @endif
+        @if(auth()->user()->hasPermission('actions.clientes_campos'))
         <a href="{{ route('clientes.campos') }}" class="btn btn--ghost btn--sm" style="border:1px solid var(--border); padding:9px 16px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:5px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             Configurar Campos
         </a>
+        @endif
         <a href="{{ route('clientes.create') }}" class="btn btn--primary btn--sm shadow-premium" style="background:var(--grad-premium); border:none; padding:9px 16px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:5px"><path d="M12 5v14M5 12h14"/></svg>
             Nuevo Cliente

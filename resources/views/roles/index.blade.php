@@ -210,6 +210,8 @@ const PERM_DEFS = {
             db_master_sync:       { label: 'Sincronizar DB Master',      desc: 'Actualizar la lista maestra desde sucursales'},
             db_master_export:     { label: 'Exportar DB Master',         desc: 'Exportar lista maestra en Excel'             },
             clientes_homologar:   { label: 'Homologar Clientes',         desc: 'Buscar clientes en sucursales y darlos de alta en maestro y sucursales faltantes' },
+            clientes_sync:        { label: 'Sincronizar Clientes',       desc: 'Botón verde "Homologar Clientes" de la Lista de Clientes (sincronización masiva)' },
+            clientes_campos:      { label: 'Configurar campos de Clientes', desc: 'Botón "Configurar Campos" de la Lista de Clientes (campos del formulario y de sucursal)' },
             usuarios_gestionar:   { label: 'Gestionar Usuarios',         desc: 'Crear, editar y eliminar usuarios'           },
             conexiones_gestionar: { label: 'Gestionar Conexiones',       desc: 'Administrar conexiones a bases de datos'     },
             roles_gestionar:      { label: 'Gestionar Roles',            desc: 'Crear y modificar roles y permisos'          },

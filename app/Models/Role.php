@@ -74,6 +74,8 @@ class Role extends Model
                 'db_master_sync'         => false,
                 'db_master_export'       => false,
                 'clientes_homologar'     => false,
+                'clientes_sync'          => false,
+                'clientes_campos'        => false,
                 'usuarios_gestionar'     => false,
                 'conexiones_gestionar'   => false,
                 'roles_gestionar'        => false,

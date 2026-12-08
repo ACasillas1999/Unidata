@@ -675,14 +675,24 @@ class ClientesController extends Controller
     // CAMPOS GLOBALES
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** Candado por permiso de la pantalla Roles (los botones se ocultan en la vista; esto cierra la URL directa). */
+    private function autorizar(string $permiso, string $mensaje): void
+    {
+        abort_unless(auth()->user()?->hasPermission($permiso), 403, $mensaje);
+    }
+
     public function campos(): View
     {
+        $this->autorizar('actions.clientes_campos', 'No tienes permiso para configurar los campos de clientes.');
+
         $campos = ClienteCampo::orderBy('id')->get();
         return view('clientes.campos', compact('campos'));
     }
 
     public function updateCampos(Request $request)
     {
+        $this->autorizar('actions.clientes_campos', 'No tienes permiso para configurar los campos de clientes.');
+
         $inCreate = $request->input('campos_create', []);
         $inEdit = $request->input('campos_edit', []);
 
@@ -714,12 +724,16 @@ class ClientesController extends Controller
 
     public function camposSucursal(): View
     {
+        $this->autorizar('actions.clientes_campos', 'No tienes permiso para configurar los campos de clientes.');
+
         $campos = ClienteCampoSucursal::orderBy('orden')->orderBy('id')->get();
         return view('clientes.campos_sucursal', compact('campos'));
     }
 
     public function updateCamposSucursal(Request $request)
     {
+        $this->autorizar('actions.clientes_campos', 'No tienes permiso para configurar los campos de clientes.');
+
         $request->validate([
             'campos' => 'nullable|array',
             'campos.*.campo' => 'required|string|max:60',
@@ -874,6 +888,8 @@ class ClientesController extends Controller
 
     public function sync()
     {
+        $this->autorizar('actions.clientes_sync', 'No tienes permiso para sincronizar clientes.');
+
         $statusFile = \App\Console\Commands\SyncClientesMaestro::statusFile();
 
         // Si ya hay una sincronización corriendo (< 10 min), rechazar

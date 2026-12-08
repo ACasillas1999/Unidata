@@ -51,10 +51,14 @@
             <p style="color:var(--text-secondary); font-size:14px; margin:0 0 20px;">
                 Primero debes configurar qué campos de la sucursal quieres ver y editar.
             </p>
+            @if(auth()->user()->hasPermission('actions.clientes_campos'))
             <a href="{{ route('clientes.campos_sucursal') }}" class="btn btn--primary shadow-premium" style="background: rgba(245,158,11,0.8); padding: 11px 28px; font-weight:700; display:inline-flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Configurar Campos de Sucursal
             </a>
+            @else
+            <p style="color:var(--text-secondary); font-size:13px; margin:0;">Pide a un administrador que los configure.</p>
+            @endif
         </div>
     @else
         <form action="{{ route('clientes.update_sucursal', ['rfc' => $cliente->rfc, 'branchId' => $branch->id]) }}" method="POST" id="form-sucursal">
