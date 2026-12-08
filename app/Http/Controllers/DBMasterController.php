@@ -449,11 +449,19 @@ class DBMasterController extends Controller
         return $pos !== false ? trim(substr($msg, 0, $pos)) : $msg;
     }
 
+    /** Candado por permiso de la pantalla Roles (los botones se ocultan en la vista; esto cierra la URL directa). */
+    private function autorizar(string $permiso, string $mensaje): void
+    {
+        abort_unless(auth()->user()?->hasPermission($permiso), 403, $mensaje);
+    }
+
     /**
      * Inicia la sincronización en background (no bloquea el request)
      */
     public function sync()
     {
+        $this->autorizar('actions.db_master_sync', 'No tienes permiso para sincronizar el maestro.');
+
         $statusFile = SyncDbMaster::statusFile();
 
         // Si ya hay una corriendo, no duplicar
@@ -499,6 +507,8 @@ class DBMasterController extends Controller
      */
     public function history()
     {
+        $this->autorizar('actions.db_master_sync', 'No tienes permiso para ver el historial de sincronizaciones.');
+
         try {
             $history = DbMasterSyncHistory::orderBy('created_at', 'DESC')->limit(50)->get();
             return response()->json($history);
@@ -513,6 +523,8 @@ class DBMasterController extends Controller
      */
     public function export(Request $request)
     {
+        $this->autorizar('actions.db_master_export', 'No tienes permiso para exportar el maestro.');
+
         set_time_limit(0);
         ini_set('memory_limit', '512M');
 
@@ -548,6 +560,8 @@ class DBMasterController extends Controller
      */
     public function exportPowerSales()
     {
+        $this->autorizar('actions.db_master_export', 'No tienes permiso para exportar el maestro.');
+
         set_time_limit(0);
         ini_set('memory_limit', '512M');
 

@@ -25,6 +25,8 @@
             </div>
         </div>
         <div class="page-header-actions">
+            {{-- Permisos de la pantalla Roles: db_master_export (exportar) y db_master_sync (sincronizar e historial) --}}
+            @if(auth()->user()->hasPermission('actions.db_master_export'))
             <a href="{{ route('db_master.export') }}" class="btn btn--secondary btn--sm shadow-premium" style="border: 1px solid rgba(16,185,129,0.3); background:rgba(16,185,129,0.1); color:var(--emerald);">
                 <svg viewBox="0 0 24 24" fill="none" width="14" height="14" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Exportar Excel
@@ -37,6 +39,8 @@
                 </svg>
                 Exportar PowerSales
             </a>
+            @endif
+            @if(auth()->user()->hasPermission('actions.db_master_sync'))
             <button onclick="openHistoryModal()" class="btn btn--ghost btn--sm shadow-premium">
                 <svg viewBox="0 0 24 24" fill="none" width="14" height="14" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 Historial
@@ -45,6 +49,7 @@
                 <svg viewBox="0 0 24 24" fill="none" width="14" height="14" stroke="currentColor" stroke-width="2.5"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                 Sincronizar Maestro
             </button>
+            @endif
         </div>
     </div>
 
