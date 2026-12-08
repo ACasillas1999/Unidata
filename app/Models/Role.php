@@ -76,6 +76,7 @@ class Role extends Model
                 'clientes_homologar'     => false,
                 'clientes_sync'          => false,
                 'clientes_campos'        => false,
+                'inventario_editar'      => false,
                 'usuarios_gestionar'     => false,
                 'conexiones_gestionar'   => false,
                 'roles_gestionar'        => false,

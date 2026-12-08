@@ -103,11 +103,19 @@ class InventarioController extends Controller
         ]);
     }
 
+    /** Candado del permiso actions.inventario_editar (pantalla Roles). Sin él el inventario es solo consulta. */
+    private function autorizarEdicion(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('actions.inventario_editar'), 403, 'No tienes permiso para modificar el inventario.');
+    }
+
     /**
      * Descarga plantilla CSV de ejemplo para carga masiva de minimos y maximos.
      */
     public function descargarPlantillaCsv()
     {
+        $this->autorizarEdicion();
+
         $filename = 'Plantilla_Minimos_Maximos.csv';
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',
@@ -152,6 +160,8 @@ class InventarioController extends Controller
      */
     public function updateItem(Request $request)
     {
+        $this->autorizarEdicion();
+
         $request->validate([
             'clave_articulo'    => 'required|string',
             'inventario_minimo' => 'required|numeric|min:0',
@@ -298,6 +308,8 @@ class InventarioController extends Controller
      */
     public function updateMasivo(Request $request)
     {
+        $this->autorizarEdicion();
+
         $request->validate([
             'file' => 'required|file|max:10240',
         ], [

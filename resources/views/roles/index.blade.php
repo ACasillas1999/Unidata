@@ -212,6 +212,7 @@ const PERM_DEFS = {
             clientes_homologar:   { label: 'Homologar Clientes',         desc: 'Buscar clientes en sucursales y darlos de alta en maestro y sucursales faltantes' },
             clientes_sync:        { label: 'Sincronizar Clientes',       desc: 'Botón verde "Homologar Clientes" de la Lista de Clientes (sincronización masiva)' },
             clientes_campos:      { label: 'Configurar campos de Clientes', desc: 'Botón "Configurar Campos" de la Lista de Clientes (campos del formulario y de sucursal)' },
+            inventario_editar:    { label: 'Editar inventario (Mín/Máx)', desc: 'Editar mínimos y máximos, carga masiva y plantilla CSV en Inventario. Apagado = solo consulta' },
             usuarios_gestionar:   { label: 'Gestionar Usuarios',         desc: 'Crear, editar y eliminar usuarios'           },
             conexiones_gestionar: { label: 'Gestionar Conexiones',       desc: 'Administrar conexiones a bases de datos'     },
             roles_gestionar:      { label: 'Gestionar Roles',            desc: 'Crear y modificar roles y permisos'          },

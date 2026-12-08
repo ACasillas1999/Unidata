@@ -19,7 +19,10 @@
         </div>
     </div>
 
+    {{-- Permiso de la pantalla Roles: inventario_editar (editar mín/máx, carga masiva y plantilla). Sin él la pantalla es solo consulta. --}}
+    @php $puedeEditarInv = auth()->user()->hasPermission('actions.inventario_editar'); @endphp
     <div class="page-header-actions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        @if($puedeEditarInv)
         <button type="button" onclick="abrirModalSingle('', '', 0, 0)" class="btn btn--sm shadow-premium" style="background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); font-weight:700;">
             <svg style="margin-right:6px;" viewBox="0 0 24 24" fill="none" width="14" height="14" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Editar Mín/Máx Manual
@@ -36,6 +39,7 @@
         </a>
 
         <div style="height: 24px; width: 1px; background: var(--border); margin: 0 4px;"></div>
+        @endif
 
         <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Exportar PowerSales:</span>
         <a href="{{ route('inventario.export', ['sucursal' => $sucursal]) }}" class="btn btn--sm shadow-premium" style="background:rgba(16,185,129,0.1); color:var(--emerald); border:1px solid rgba(16,185,129,0.3);">
@@ -224,7 +228,9 @@
                         @endif
                     </a>
                 </th>
+                @if($puedeEditarInv)
                 <th style="padding: 12px 16px; text-align: center; font-size: 11px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; white-space:nowrap;">Acciones</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -245,6 +251,7 @@
                 <td style="padding: 10px 16px; text-align:right; color:#c4b5fd; font-weight:700; white-space:nowrap; background: rgba(139,92,246,0.03);">{{ number_format((float) $row->Inventario_Minimo, 2) }}</td>
                 <td style="padding: 10px 16px; text-align:right; color:#c4b5fd; font-weight:700; white-space:nowrap; background: rgba(139,92,246,0.03);">{{ number_format((float) $row->Inventario_Maximo, 2) }}</td>
                 <td style="padding: 10px 16px; text-align:right; color:var(--text-muted); white-space:nowrap;">{{ number_format((float) $row->Punto_Reorden, 2) }}</td>
+                @if($puedeEditarInv)
                 <td style="padding: 10px 16px; text-align:center; white-space:nowrap;">
                     <button type="button" class="btn btn--sm shadow-premium" style="background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); padding: 4px 10px; font-size: 11px;"
                             onclick="abrirModalSingle({{ Js::from((string) $row->Clave_Articulo) }}, {{ Js::from((string) $row->descripcion) }}, {{ (float)$row->Inventario_Minimo }}, {{ (float)$row->Inventario_Maximo }})"
@@ -253,6 +260,7 @@
                         Editar Mín/Máx
                     </button>
                 </td>
+                @endif
             </tr>
             @empty
             <tr><td colspan="11" style="padding: 40px; text-align: center; color: var(--text-muted);">Sin existencias para mostrar.</td></tr>
