@@ -109,17 +109,24 @@ class ClientesController extends Controller
             'rfc.regex' => 'El RFC no tiene un formato válido. Debe tener 12 caracteres (persona moral, ej. ABC010101XY1) o 13 (persona física, ej. GUFC430315TH8).',
         ], self::ETIQUETAS_CAMPOS);
 
-        // Persona moral: casilla de la pantalla. Debe cuadrar con el RFC (SAT: moral 3 letras / 12, física 4 letras / 13).
-        $personaMoral = $request->boolean('persona_moral');
+        // Tipo de persona: casillas "Persona física" / "Persona moral" de la pantalla. Debe cuadrar con el RFC
+        // (SAT: moral 3 letras / 12, física 4 letras / 13).
+        $tipoPersona = (string) $request->input('tipo_persona', '');
+        if (!in_array($tipoPersona, ['fisica', 'moral'], true)) {
+            throw ValidationException::withMessages([
+                'rfc' => 'Marca "Persona física" o "Persona moral" antes del RFC.',
+            ]);
+        }
+        $personaMoral = $tipoPersona === 'moral';
         $rfcEsMoral = mb_strlen($rfc) === 12;
         if ($personaMoral && !$rfcEsMoral) {
             throw ValidationException::withMessages([
-                'rfc' => 'Marcaste "Persona moral", pero el RFC tiene 4 letras al inicio (13 caracteres), que es de persona física. Una persona moral lleva 3 letras (12 caracteres, ej. ABC010101XY1). Revisa el RFC o quita la casilla.',
+                'rfc' => 'Marcaste "Persona moral", pero el RFC tiene 4 letras al inicio (13 caracteres), que es de persona física. Una persona moral lleva 3 letras (12 caracteres, ej. ABC010101XY1). Revisa el RFC o marca "Persona física".',
             ]);
         }
         if (!$personaMoral && $rfcEsMoral) {
             throw ValidationException::withMessages([
-                'rfc' => 'Este RFC tiene 3 letras al inicio (12 caracteres), que es de persona moral. Marca la casilla "Persona moral" o revisa el RFC.',
+                'rfc' => 'Marcaste "Persona física", pero el RFC tiene 3 letras al inicio (12 caracteres), que es de persona moral. Marca "Persona moral" o revisa el RFC.',
             ]);
         }
 

@@ -48,26 +48,57 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
                     @if($campos->where('campo','rfc')->first()!== null)
                     <div>
-                        <label class="modal-label">RFC *</label>
-                        <input type="text" name="rfc" id="rfc" value="{{ old('rfc') }}" maxlength="14" class="modal-input" style="text-transform:uppercase;" required>
-                        {{-- Persona moral: se guarda con espacio tras las 3 letras ("ABC 010101XY1"), como en Magic. Se marca sola según el RFC. --}}
-                        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
-                            <input type="checkbox" name="persona_moral" id="persona_moral" value="1" {{ old('persona_moral') ? 'checked' : '' }} style="width:16px; height:16px; accent-color:#818cf8;">
-                            Persona moral
-                        </label>
-                        <p id="persona_moral_ayuda" style="margin:4px 0 0; font-size:11px; color:var(--text-muted);">Moral: 3 letras (se guarda como en Magic, con espacio: ABC 010101XY1). Física: 4 letras, sin espacio.</p>
+                        {{-- Tipo de persona (casillas junto a la etiqueta RFC): define el formato de captura, igual que la máscara de Magic
+                             "____-______-___". Moral: 3 letras y un espacio ("ABC -010101-XY1"), se guarda "ABC 010101XY1".
+                             Física: 4 letras ("GUFC-430315-TH8"), se guarda "GUFC430315TH8". --}}
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                            <label class="modal-label" for="rfc" style="margin-bottom:0;">RFC *</label>
+                            <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-secondary); cursor:pointer; white-space:nowrap;">
+                                <input type="checkbox" name="tipo_persona" value="fisica" class="tipo-persona" {{ old('tipo_persona') === 'fisica' ? 'checked' : '' }} style="width:12px; height:12px; margin:0; accent-color:#818cf8;">
+                                Persona física
+                            </label>
+                            <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-secondary); cursor:pointer; white-space:nowrap;">
+                                <input type="checkbox" name="tipo_persona" value="moral" class="tipo-persona" {{ old('tipo_persona') === 'moral' ? 'checked' : '' }} style="width:12px; height:12px; margin:0; accent-color:#818cf8;">
+                                Persona moral
+                            </label>
+                        </div>
+                        <input type="text" name="rfc" id="rfc" value="{{ old('rfc') }}" maxlength="15" class="modal-input" style="text-transform:uppercase;" placeholder="Primero elige física o moral" required>
                     </div>
                     <script>
                     (function () {
                         const rfc = document.getElementById('rfc');
-                        const moral = document.getElementById('persona_moral');
-                        if (!rfc || !moral) return;
-                        // Al escribir el RFC: 3 letras + 6 dígitos = moral; 4 letras + 6 dígitos = física.
-                        rfc.addEventListener('input', function () {
-                            const limpio = rfc.value.toUpperCase().replace(/[\s-]+/g, '');
-                            if (/^[A-ZÑ&]{3}\d{6}/.test(limpio)) moral.checked = true;
-                            else if (/^[A-ZÑ&]{4}\d{6}/.test(limpio)) moral.checked = false;
+                        const tipos = document.querySelectorAll('.tipo-persona');
+                        if (!rfc || !tipos.length) return;
+
+                        const tipoActual = () => { const t = document.querySelector('.tipo-persona:checked'); return t ? t.value : null; };
+
+                        // Máscara de Magic: 4 posiciones de letras, 6 de fecha, 3 de homoclave.
+                        // La moral deja la 4a posición en blanco. Los guiones solo se ponen si ya hay algo después,
+                        // para que borrar funcione normal.
+                        function formatear() {
+                            const tipo = tipoActual();
+                            rfc.readOnly = !tipo;
+                            rfc.placeholder = tipo === 'moral' ? 'ABC -010101-XY1' : (tipo === 'fisica' ? 'ABCD-010101-XY1' : 'Primero elige el tipo de persona');
+                            if (!tipo) return;
+                            const letras = tipo === 'moral' ? 3 : 4;
+                            const limpio = rfc.value.toUpperCase().replace(/[^A-ZÑ&0-9]/g, '').slice(0, letras + 9);
+                            const partes = [limpio.slice(0, letras), limpio.slice(letras, letras + 6), limpio.slice(letras + 6)];
+                            let txt = partes[0];
+                            if (partes[1]) txt += (tipo === 'moral' ? ' ' : '') + '-' + partes[1];
+                            if (partes[2]) txt += '-' + partes[2];
+                            rfc.value = txt;
+                        }
+
+                        // Se comportan como opción única: marcar una desmarca la otra.
+                        tipos.forEach(function (chk) {
+                            chk.addEventListener('change', function () {
+                                if (chk.checked) tipos.forEach(function (o) { if (o !== chk) o.checked = false; });
+                                formatear();
+                                if (chk.checked) rfc.focus();
+                            });
                         });
+                        rfc.addEventListener('input', formatear);
+                        formatear();
                     })();
                     </script>
                     @endif
