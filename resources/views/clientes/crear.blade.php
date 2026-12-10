@@ -49,7 +49,7 @@
                     @if($campos->where('campo','rfc')->first()!== null)
                     <div>
                         {{-- Tipo de persona (casillas junto a la etiqueta RFC): define el formato de captura, igual que la máscara de Magic
-                             "____-______-___". Moral: 3 letras y un espacio ("ABC -010101-XY1"), se guarda "ABC 010101XY1".
+                             "____-______-___". Moral: 3 letras, un espacio y sin primer guion ("ABC 010101-XY1"), se guarda "ABC 010101XY1".
                              Física: 4 letras ("GUFC-430315-TH8"), se guarda "GUFC430315TH8". --}}
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
                             <label class="modal-label" for="rfc" style="margin-bottom:0;">RFC *</label>
@@ -78,13 +78,13 @@
                         function formatear() {
                             const tipo = tipoActual();
                             rfc.readOnly = !tipo;
-                            rfc.placeholder = tipo === 'moral' ? 'ABC -010101-XY1' : (tipo === 'fisica' ? 'ABCD-010101-XY1' : 'Primero elige el tipo de persona');
+                            rfc.placeholder = tipo === 'moral' ? 'ABC 010101-XY1' : (tipo === 'fisica' ? 'ABCD-010101-XY1' : 'Primero elige física o moral');
                             if (!tipo) return;
                             const letras = tipo === 'moral' ? 3 : 4;
                             const limpio = rfc.value.toUpperCase().replace(/[^A-ZÑ&0-9]/g, '').slice(0, letras + 9);
                             const partes = [limpio.slice(0, letras), limpio.slice(letras, letras + 6), limpio.slice(letras + 6)];
                             let txt = partes[0];
-                            if (partes[1]) txt += (tipo === 'moral' ? ' ' : '') + '-' + partes[1];
+                            if (partes[1]) txt += (tipo === 'moral' ? ' ' : '-') + partes[1];
                             if (partes[2]) txt += '-' + partes[2];
                             rfc.value = txt;
                         }
