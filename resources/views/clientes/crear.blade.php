@@ -50,7 +50,26 @@
                     <div>
                         <label class="modal-label">RFC *</label>
                         <input type="text" name="rfc" id="rfc" value="{{ old('rfc') }}" maxlength="14" class="modal-input" style="text-transform:uppercase;" required>
+                        {{-- Persona moral: se guarda con espacio tras las 3 letras ("ABC 010101XY1"), como en Magic. Se marca sola según el RFC. --}}
+                        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+                            <input type="checkbox" name="persona_moral" id="persona_moral" value="1" {{ old('persona_moral') ? 'checked' : '' }} style="width:16px; height:16px; accent-color:#818cf8;">
+                            Persona moral
+                        </label>
+                        <p id="persona_moral_ayuda" style="margin:4px 0 0; font-size:11px; color:var(--text-muted);">Moral: 3 letras (se guarda como en Magic, con espacio: ABC 010101XY1). Física: 4 letras, sin espacio.</p>
                     </div>
+                    <script>
+                    (function () {
+                        const rfc = document.getElementById('rfc');
+                        const moral = document.getElementById('persona_moral');
+                        if (!rfc || !moral) return;
+                        // Al escribir el RFC: 3 letras + 6 dígitos = moral; 4 letras + 6 dígitos = física.
+                        rfc.addEventListener('input', function () {
+                            const limpio = rfc.value.toUpperCase().replace(/[\s-]+/g, '');
+                            if (/^[A-ZÑ&]{3}\d{6}/.test(limpio)) moral.checked = true;
+                            else if (/^[A-ZÑ&]{4}\d{6}/.test(limpio)) moral.checked = false;
+                        });
+                    })();
+                    </script>
                     @endif
                     @if($campos->where('campo','razon_social')->first()!== null)
                     <div style="grid-column: span 2;">

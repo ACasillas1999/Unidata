@@ -108,6 +108,21 @@ class ClientesController extends Controller
         ]), $this->mensajesLongitud() + [
             'rfc.regex' => 'El RFC no tiene un formato válido. Debe tener 12 caracteres (persona moral, ej. ABC010101XY1) o 13 (persona física, ej. GUFC430315TH8).',
         ], self::ETIQUETAS_CAMPOS);
+
+        // Persona moral: casilla de la pantalla. Debe cuadrar con el RFC (SAT: moral 3 letras / 12, física 4 letras / 13).
+        $personaMoral = $request->boolean('persona_moral');
+        $rfcEsMoral = mb_strlen($rfc) === 12;
+        if ($personaMoral && !$rfcEsMoral) {
+            throw ValidationException::withMessages([
+                'rfc' => 'Marcaste "Persona moral", pero el RFC tiene 4 letras al inicio (13 caracteres), que es de persona física. Una persona moral lleva 3 letras (12 caracteres, ej. ABC010101XY1). Revisa el RFC o quita la casilla.',
+            ]);
+        }
+        if (!$personaMoral && $rfcEsMoral) {
+            throw ValidationException::withMessages([
+                'rfc' => 'Este RFC tiene 3 letras al inicio (12 caracteres), que es de persona moral. Marca la casilla "Persona moral" o revisa el RFC.',
+            ]);
+        }
+
         $this->validarCaracteresSucursal($request);
         $this->validarNumeros($request);
         $this->validarDatosCfdi($request);
@@ -122,6 +137,14 @@ class ClientesController extends Controller
         $duplicado = $this->buscarClienteExistente($rfc, $razonSocial, $branches);
         if ($duplicado) {
             return $this->respuestaClienteExistente($request, $duplicado);
+        }
+
+        // Persona moral: se guarda como la captura Magic, con espacio tras las 3 letras ("ABC 010101XY1"),
+        // para que quien busque en Magic lo encuentre. Física sin espacio. La revisión de duplicados de arriba
+        // usa el RFC sin separadores, así que encuentra al cliente con o sin espacio.
+        if ($personaMoral) {
+            $rfc = mb_substr($rfc, 0, 3) . ' ' . mb_substr($rfc, 3);
+            $request->merge(['rfc' => $rfc]);
         }
 
         // 2. Calcular siguiente IdGlobal de forma segura
