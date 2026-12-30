@@ -100,6 +100,8 @@ Route::get('/clientes/campos-sucursal',                    [ClientesController::
 Route::post('/clientes/campos-sucursal',                   [ClientesController::class, 'updateCamposSucursal'])->name('clientes.campos_sucursal.update');
 Route::post('/clientes/sync',                              [ClientesController::class, 'sync'])->name('clientes.sync');
 Route::get('/clientes/sync/status',                        [ClientesController::class, 'syncStatus'])->name('clientes.sync.status');
+// Saldos Clientes: submódulo en blanco por ahora (2026-12-30).
+Route::view('/clientes/saldos', 'clientes.saldos')->name('clientes.saldos');
 Route::get('/clientes/homologacion',                       [ClientesHomologacionController::class, 'index'])->name('clientes.homologacion');
 Route::get('/clientes/homologacion/plan',                  [ClientesHomologacionController::class, 'plan'])->name('clientes.homologacion.plan');
 Route::post('/clientes/homologacion/homologar',            [ClientesHomologacionController::class, 'homologar'])->name('clientes.homologacion.homologar');
