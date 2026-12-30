@@ -278,29 +278,16 @@ class ClientesHomologacionController extends Controller
     }
 
     /**
-     * Manda el cliente del maestro a PowerSales con la misma función y datos que Editar cliente
-     * (toBranchFormat del maestro, saldo de AIESA, sucursal PowerSales 9). Respeta POWERSALES_SYNC.
+     * Manda el cliente del maestro a PowerSales con saldo acumulado de todas las sucursales activas
+     * y BranchId consolidado (99). Respeta POWERSALES_SYNC.
      */
     private function enviarPowerSales(string $rfc): array
     {
         try {
             $maestro = ClienteMaestro::whereRaw(self::RFC_SQL_MAESTRO . ' = ?', [$rfc])->firstOrFail();
-            $data = $this->toBranchFormat($maestro->toArray());
+            $res = app(\App\Services\ClienteSaldosService::class)->recalcularCliente($maestro, true, false);
 
-            // Saldo: el de AIESA, igual que ClientesController::update (0 si no existe ahí)
-            $saldo = 0.0;
-            try {
-                $conn = $this->connectionManager->connect('AIESA');
-                $row = ((int) $maestro->id_global > 0)
-                    ? $conn->table('clientes')->where('IdGlobal', $maestro->id_global)->first(['Saldo_Actual'])
-                    : null;
-                $row ??= $conn->table('clientes')->whereRaw(self::RFC_SQL_SUCURSAL . ' = ?', [$rfc])->first(['Saldo_Actual']);
-                $saldo = (float) ($row->Saldo_Actual ?? 0);
-            } catch (Throwable) {
-            }
-            $data['Saldo_Actual'] = $saldo;
-
-            return $this->powerSales->syncCliente($data);
+            return $res['powersales'] ?? ['success' => false, 'message' => 'Sin respuesta de PowerSales.'];
         } catch (Throwable $e) {
             return ['success' => false, 'message' => 'Error preparando el envío: ' . $this->utf8($e->getMessage())];
         }

@@ -131,8 +131,8 @@ class PowerSalesService
             (object) [
                 'ps_field'    => 'BranchId',
                 'erp_column'  => null,
-                'fixed_value' => '9',
-                'auto_note'   => 'Automático — Requerido por PowerSales, por defecto 9 (AIESA)',
+                'fixed_value' => (string) config('services.powersales.cliente_branch_id', 99),
+                'auto_note'   => 'Automático — Consolidado Unidata (99: saldo acumulado de todas las sucursales)',
             ],
             (object) [
                 'ps_field'    => 'CallDay / DayOffSet / DefaultPaymentTypeId',
@@ -144,7 +144,7 @@ class PowerSalesService
                 'ps_field'    => 'AccountBalance',
                 'erp_column'  => 'Saldo_Actual',
                 'fixed_value' => '0',
-                'auto_note'   => 'Automático — Saldo actual del cliente (por defecto 0 para evitar restricciones no-null en PowerSales)',
+                'auto_note'   => 'Automático — Saldo acumulado del cliente (suma de todas las sucursales activas)',
             ],
             (object) [
                 'ps_field'    => 'CreditLimit',
@@ -678,11 +678,12 @@ class PowerSalesService
      *
      * No lanza excepciones: cualquier fallo (mapeo, red, API) se loguea en storage/logs/powersales.log.
      */
-    public function syncCliente(array $branchData, ?int $branchId = null): array
+    public function syncCliente(array $branchData, ?int $branchId = null, bool $dryRun = false): array
     {
         $ref = $branchData['RFC'] ?? 'sin-rfc';
-        $resolvedBranchId = $branchId 
-            ?? (!empty($branchData['BranchId']) ? (int)$branchData['BranchId'] : 9);
+        $defaultBranchId = (int) config('services.powersales.cliente_branch_id', 99);
+        $resolvedBranchId = $branchId
+            ?? (!empty($branchData['BranchId']) ? (int)$branchData['BranchId'] : $defaultBranchId);
 
         try {
             $payload = $this->buildPayload('cliente', $branchData);
@@ -803,10 +804,9 @@ class PowerSalesService
                 $payload['Address2'] = !empty($municipio) ? (string)$municipio : (!empty($ciudad) ? (string)$ciudad : ' ');
             }
 
-            // Determinar BranchId: argumento $branchId, $payload['BranchId'], o por defecto 9 (AIESA)
-            $resolvedBranchId = $branchId 
-                ?? (!empty($payload['BranchId']) ? (int)$payload['BranchId'] 
-                : (!empty($branchData['BranchId']) ? (int)$branchData['BranchId'] : 9));
+            // Determinar BranchId: argumento $branchId, $branchData['BranchId'], o consolidado 99 (ignora 9 de proteo_db.field_mapping)
+            $resolvedBranchId = $branchId
+                ?? (!empty($branchData['BranchId']) ? (int)$branchData['BranchId'] : $defaultBranchId);
 
             // Resolver StateId y CityId mediante mapeo geográfico si existen
             $resolvedStateId = null;
@@ -918,6 +918,8 @@ class PowerSalesService
             // Lista de precios fija: siempre Id 3 (Precio_Especial) segun GET /pricelists de PowerSales
             $payload['PriceListId']     = 3;
             $payload['PriceListNumber'] = 'Precio_Especial';
+            // BranchId consolidado de Unidata (por defecto 99), prevalece sobre proteo_db.field_mapping
+            $payload['BranchId']        = $resolvedBranchId;
         } catch (Throwable $e) {
             $err = $this->cleanUtf8($e->getMessage());
             $this->logger()->error("PowerSales /customers [{$ref}] EXCEPCION armando payload: " . $err);
@@ -929,11 +931,22 @@ class PowerSalesService
             ];
         }
 
+        if ($dryRun) {
+            return [
+                'success'   => true,
+                'dry_run'   => true,
+                'branch_id' => $resolvedBranchId,
+                'payload'   => $payload,
+                'message'   => 'Simulación (--dry-run): payload armado sin enviar POST a PowerSales.',
+            ];
+        }
+
         $postResult = $this->post('cliente', '/customers', $payload, (string) $ref);
 
         return [
             'success'   => $postResult['success'] ?? false,
             'branch_id' => $resolvedBranchId,
+            'payload'   => $payload,
             'message'   => $postResult['message'] ?? '',
             'status'    => $postResult['status'] ?? null,
         ];

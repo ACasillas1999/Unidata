@@ -592,22 +592,29 @@ class ClientesController extends Controller
             }
         }
 
-        // Sync a PowerSales (no bloquea ni revierte si falla; ver storage/logs/powersales.log)
-        // ─────────────────────────────────────────────────────────────────────────
-        // NOTA PARA FUTURA EXPANSION MULTI-SUCURSAL EN POWERSALES:
-        // Por defecto se envia con BranchId = 9 (AIESA) tomando su propio Saldo_Actual.
-        // Cuando desees replicar a mas sucursales con su propio saldo:
-        //
-        // $mapaPowerSales = ['AIESA' => 9, 'DEASA' => 2, 'SEGSA' => 4, 'TAPATIA' => 6];
-        // foreach ($branches as $b) {
-        //     $psBranchId = $mapaPowerSales[$b->code] ?? 9;
-        //     $dataPs = $dataBranch;
-        //     $dataPs['Saldo_Actual'] = $saldosPorSucursal[$b->code] ?? 0.0;
-        //     $this->powerSales->syncCliente($dataPs, $psBranchId);
-        // }
-        // ─────────────────────────────────────────────────────────────────────────
+        // Sync a PowerSales consolidado (BranchId = 99, suma de Saldo_Actual de todas las sucursales activas)
+        $saldoAcumulado = 0.0;
+        $porSucursalSaldo = [];
+        foreach ($branches as $b) {
+            $code = (string) $b->code;
+            $existeEnSuc = array_key_exists($code, $saldosPorSucursal);
+            $montoSuc = $existeEnSuc ? round((float) $saldosPorSucursal[$code], 2) : 0.0;
+            $porSucursalSaldo[$code] = [
+                'existe' => $existeEnSuc,
+                'saldo'  => $montoSuc,
+                'error'  => null,
+            ];
+            $saldoAcumulado += $montoSuc;
+        }
+        $saldoAcumulado = round($saldoAcumulado, 2);
+
+        try {
+            app(\App\Services\ClienteSaldosService::class)->guardarSaldosCliente($cliente, $porSucursalSaldo, $saldoAcumulado);
+        } catch (Throwable) {
+        }
+
         $dataPowerSales = $dataBranch;
-        $dataPowerSales['Saldo_Actual'] = $saldosPorSucursal['AIESA'] ?? 0.0;
+        $dataPowerSales['Saldo_Actual'] = $saldoAcumulado;
         $psResult = $this->powerSales->syncCliente($dataPowerSales);
 
         $exitosos = count(array_filter($resultados, fn($r) => $r['status'] === 'ok'));

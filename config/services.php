@@ -40,7 +40,14 @@ return [
         'token'    => env('PS_TOKEN'),
         // Paso 0: POWERSALES_SYNC=false en el .env de QA apaga los envíos (post/postBatch) para probar
         // sin mandar nada. Sin la línea queda encendido, así producción no cambia.
-        'sync_enabled' => env('POWERSALES_SYNC', true),
+        'sync_enabled'      => env('POWERSALES_SYNC', true),
+        // BranchId consolidado para clientes (POST /customers) con saldo acumulado de todas las sucursales.
+        'cliente_branch_id' => (int) env('PS_CLIENTE_BRANCH_ID', 99),
+    ],
+
+    'saldos_watcher' => [
+        // true = modo simulación (no mueve cursores ni envía POST a PowerSales)
+        'dry_run' => env('SALDOS_WATCHER_DRY_RUN', false),
     ],
 
 ];

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArticulosController;
 use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\ClientesHomologacionController;
+use App\Http\Controllers\ClientesSaldosController;
 use App\Http\Controllers\ConexionesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomologacionController;
@@ -100,8 +101,11 @@ Route::get('/clientes/campos-sucursal',                    [ClientesController::
 Route::post('/clientes/campos-sucursal',                   [ClientesController::class, 'updateCamposSucursal'])->name('clientes.campos_sucursal.update');
 Route::post('/clientes/sync',                              [ClientesController::class, 'sync'])->name('clientes.sync');
 Route::get('/clientes/sync/status',                        [ClientesController::class, 'syncStatus'])->name('clientes.sync.status');
-// Saldos Clientes: submódulo en blanco por ahora (2026-12-30).
-Route::view('/clientes/saldos', 'clientes.saldos')->name('clientes.saldos');
+// Saldos Clientes: desglose de saldo por sucursal + suma total + consolidación PowerSales (BranchId 99)
+Route::get('/clientes/saldos',                             [ClientesSaldosController::class, 'index'])->name('clientes.saldos');
+Route::post('/clientes/saldos/sync',                       [ClientesSaldosController::class, 'sync'])->name('clientes.saldos.sync');
+Route::get('/clientes/saldos/sync/status',                 [ClientesSaldosController::class, 'syncStatus'])->name('clientes.saldos.sync.status');
+Route::get('/clientes/saldos/export',                      [ClientesSaldosController::class, 'export'])->name('clientes.saldos.export');
 Route::get('/clientes/homologacion',                       [ClientesHomologacionController::class, 'index'])->name('clientes.homologacion');
 Route::get('/clientes/homologacion/plan',                  [ClientesHomologacionController::class, 'plan'])->name('clientes.homologacion.plan');
 Route::post('/clientes/homologacion/homologar',            [ClientesHomologacionController::class, 'homologar'])->name('clientes.homologacion.homologar');

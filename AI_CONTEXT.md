@@ -2,6 +2,25 @@
 
 Shared handoff notes for any AI tool editing this project. Capped at 10 entries, most recent first.
 
+## 2026-12-30 — Antigravity — Módulo Saldos Clientes y Consolidación a PowerSales (`BranchId = 99`)
+**Estado: IMPLEMENTADO, MIGRADO Y PROBADO EN `--dry-run` (sin envío real a PowerSales ni corte en Proteo aún).** Plan detallado en `PLAN_SALDOS_CLIENTES.md`.
+- **BD (migrada `2026_12_30_000001_create_clientes_saldos_tables`):**
+  - `clientes_saldos_sucursal` (`rfc`, `id_global`, `branch_code`, `saldo`, `existe_en_sucursal`, `synced_at`) — diseño normalizado/dinámico para que cualquier sucursal nueva activa aparezca automáticamente como columna.
+  - `clientes_saldos_cursores` (`branch_code`, `ultimo_cambio_id`, `ultimo_check_at`, `ultimo_error`) — puntero por `id` para leer `cambios` en modo solo lectura sin interferir con Proteo.
+- **Servicio y PowerSales (`BranchId = 99`):**
+  - `ClienteSaldosService`: consolida `Saldo_Actual` desde todas las sucursales activas (empata por `IdGlobal > 0`, fallback `RFC` normalizado), guarda desglose en `clientes_saldos_sucursal`, actualiza `clientes_maestro.saldo_actual` con la suma total y envía `POST /customers` con `BranchId = 99`.
+  - `PowerSalesService`: `BranchId` por defecto cambiado de `9` a `99` (`PS_CLIENTE_BRANCH_ID`, forzado en `$payload['BranchId']` para prevalecer sobre `proteo_db.field_mapping`), soporte `dryRun`.
+  - `ClientesController@update` y `ClientesHomologacionController@enviarPowerSales`: ahora suman el saldo de todas las sucursales activas y envían con `BranchId = 99`.
+- **Comandos Artisan:**
+  - `php artisan unidata:sync-clientes-saldos`: carga/sincronización masiva en segundo plano (avance en `storage/app/sync_clientes_saldos_status.json`).
+  - `php artisan unidata:watch-clientes-saldos [--once] [--dry-run] [--init-cursors] [--branch=CODE] [--id=N] [--interval=5]`: lee `cambios` (`tabla = 'clientes'` y `Saldo_Actual` en `campos_modificados`) por `id > ultimo_cambio_id` sin tocar `cambios` ni afectar a Proteo. Log en `storage/logs/saldos_clientes_watcher.log`.
+- **Módulo Web `/clientes/saldos` (`ClientesSaldosController` + `clientes/saldos.blade.php`):**
+  - Rutas `clientes.saldos`, `clientes.saldos.sync`, `clientes.saldos.sync.status`, `clientes.saldos.export`.
+  - Muestra `IDGlobal`, `RFC`, `Razón Social`, columna dinámica por cada sucursal activa y `Saldo Total` al final, más tarjetas resumen, buscador, filtro "Solo con saldo > $0", botón **Sincronizar Saldos** en segundo plano y **Exportar CSV**.
+- **Prueba `--dry-run` ejecutada contra `aiesa_qa` + `DEASA`/`DIMEGSA`/`TAPATIA`:**
+  - `#36382` (`IdGlobal=419`, `GNO 811216MZA`): `AIESA=1150.73, DEASA=-1612.01, DIMEGSA=0.00, TAPATIA=2187993.79` → `TOTAL=2187532.51` → `PS BranchId=99 AccountBalance=2187532.51`.
+- **Pendiente para corte en producción:** desactivar `'clientes'` en `tablas_activas` de Proteo, correr `php artisan unidata:watch-clientes-saldos --init-cursors` y encender el watcher continuo.
+
 ## 2026-12-07 — Claude Code (Opus 5.5) — Usuarios: selector de rol dinámico
 **Bug:** roles creados en Configuración → Roles no salían al crear/editar usuario. El `<select>` de `usuarios/index.blade.php` tenía 3 opciones fijas y `UsuariosController` validaba `in:Auxiliar,Administrador,Coordinador`.
 **Arreglo (APLICADO, probado solo lectura en QA):** `index()` manda `$roles` (`Role::orderBy('name')->pluck('name')`); selector con `@foreach`, opciones con fondo oscuro inline (antes blanco sobre blanco: `.form-input` no trae regla `option` y `--bg-input` no existe; inline porque app.css va compilado), `Auxiliar` preseleccionado (sin eso el default al crear sería Administrador, primero alfabético); `store()`/`update()` validan `exists:roles,name`. Sin cambios de BD (`users.role` ya es VARCHAR(64), liga por nombre con `roles.name`).
